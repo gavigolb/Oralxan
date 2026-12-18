@@ -3,31 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Тілек шыршасы — 3D LED экран</title>
-<link rel="stylesheet" href="style.css">
+<title>Тілек шыршасы — LED экран</title>
 <link rel="stylesheet" href="screen-3d.css">
 </head>
-<body class="screen-page screen-3d-page">
-<div class="screen-stars"></div>
-<div class="screen-heading">
-  <div>✦ ЖАҢА ЖЫЛ ҚҰТТЫ БОЛСЫН! ✦</div>
-  <h1>ТІЛЕК ШЫРШАСЫ</h1>
-  <p>Жүректен шыққан әр тілек — шыршадағы бір жұлдыз</p>
-</div>
-<div class="tree-stage tree-stage-3d">
-  <div class="tree-glow"></div>
-  <canvas id="tree3d" aria-label="Айналатын 3D шырша"></canvas>
-  <div class="tree-hint">↔ Шыршаны бұру үшін сүйреңіз</div>
-</div>
-<div class="gift gift-one"><span>✦</span></div>
-<div class="gift gift-two"><span>❄</span></div>
-<div class="gift gift-three"><span>✧</span></div>
-<div class="snow-layer"></div>
-<div class="screen-footer">Ақ тілектеріңіз қабыл болсын! <span>❄</span></div>
-<div id="wishPopup" class="wish-popup" hidden>
-  <div class="popup-photo-wrap"><img id="popupPhoto" alt=""></div>
-  <div><div id="popupName"></div><p id="popupWish"></p></div>
-</div>
-<script type="module" src="screen-3d.js"></script>
+<body class="screen-page">
+  <div class="sky-glow"></div>
+  <div class="screen-heading">
+    <div class="eyebrow">✦ ЖАҢА ЖЫЛ ҚҰТТЫ БОЛСЫН! ✦</div>
+    <h1>ТІЛЕК ШЫРШАСЫ</h1>
+    <p>Жүректен шыққан әр тілек — шыршадағы бір жұлдыз</p>
+  </div>
+
+  <main class="tree-stage">
+    <canvas id="tree3d" aria-label="Үш өлшемді жаңа жылдық шырша"></canvas>
+  </main>
+
+  <div class="screen-footer">Ақ тілектеріңіз қабыл болсын! <span>❄</span></div>
+
+  <div id="wishPopup" class="wish-popup" hidden>
+    <div class="popup-photo-wrap"><img id="popupPhoto" alt=""></div>
+    <div class="popup-copy">
+      <div id="popupName"></div>
+      <p id="popupWish"></p>
+    </div>
+  </div>
+
+  <script type="module" src="screen-3d.js"></script>
 </body>
 </html>

@@ -2,214 +2,220 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const canvas = document.getElementById('tree3d');
 const popup = document.getElementById('wishPopup');
-const popupPhoto = document.getElementById('popupPhoto');
-const popupName = document.getElementById('popupName');
-const popupWish = document.getElementById('popupWish');
-
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x08251d, 12, 30);
-const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-camera.position.set(0, 4.4, 15.8);
+scene.fog = new THREE.Fog(0x07172f, 13, 34);
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+camera.position.set(0, 4.1, 12.8);
+camera.lookAt(0, 2.35, 0);
+
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.25;
+renderer.toneMappingExposure = 1.2;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-scene.add(new THREE.HemisphereLight(0xc9f4ff, 0x17351e, 2.0));
-const keyLight = new THREE.DirectionalLight(0xffe4ad, 3.1);
-keyLight.position.set(-5, 10, 8); keyLight.castShadow = true; scene.add(keyLight);
-const greenLight = new THREE.PointLight(0x38ff9a, 38, 18);
-greenLight.position.set(5, 2, 4); scene.add(greenLight);
-const goldLight = new THREE.PointLight(0xffbd55, 32, 15);
-goldLight.position.set(-4, 1, 3); scene.add(goldLight);
+scene.add(new THREE.HemisphereLight(0xcceaff, 0x17351c, 2.0));
+const keyLight = new THREE.DirectionalLight(0xfff0ce, 3.2);
+keyLight.position.set(-5, 9, 8); keyLight.castShadow = true; scene.add(keyLight);
+const blueLight = new THREE.PointLight(0x3c9dff, 38, 18); blueLight.position.set(5,4,3); scene.add(blueLight);
+const warmLight = new THREE.PointLight(0xffb94f, 32, 16); warmLight.position.set(-4,2,2); scene.add(warmLight);
 
 const tree = new THREE.Group();
 scene.add(tree);
+tree.scale.setScalar(1.16);
+tree.position.y = -0.12;
 
-// Ағаш діңі
-const trunk = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.34, 0.48, 1.65, 16),
-  new THREE.MeshStandardMaterial({color:0x80502b, roughness:0.88})
-);
-trunk.position.y = -3.25; trunk.castShadow = true; tree.add(trunk);
-
-// Үш қабатты жұмсақ мультфильм шыршасы
-const greens = [0x08743b, 0x0b8846, 0x086b39];
-const tiers = [
-  {r:1.45,h:2.8,y:-1.75},
-  {r:1.95,h:3.1,y:-2.25},
-  {r:2.48,h:3.35,y:-2.75}
+const greenMats = [
+  new THREE.MeshStandardMaterial({color:0x087a3b,roughness:.78,metalness:.02}),
+  new THREE.MeshStandardMaterial({color:0x0b9148,roughness:.72,metalness:.02}),
+  new THREE.MeshStandardMaterial({color:0x05652f,roughness:.8,metalness:.01})
 ];
-tiers.forEach((t,i)=>{
-  const mesh = new THREE.Mesh(
-    new THREE.ConeGeometry(t.r,t.h,48,12),
-    new THREE.MeshStandardMaterial({color:greens[i], roughness:0.78, metalness:0.02, flatShading:false})
-  );
-  mesh.position.y=t.y; mesh.castShadow=true; mesh.receiveShadow=true; tree.add(mesh);
+const darkGreen = new THREE.MeshStandardMaterial({color:0x064b2b,roughness:.9});
+const gold = new THREE.MeshStandardMaterial({color:0xffc847,metalness:.72,roughness:.23,emissive:0x5b3000,emissiveIntensity:.22});
+const red = new THREE.MeshStandardMaterial({color:0xe32645,metalness:.42,roughness:.24});
+const blue = new THREE.MeshStandardMaterial({color:0x32bfff,metalness:.55,roughness:.2});
+const silver = new THREE.MeshStandardMaterial({color:0xe7f5ff,metalness:.78,roughness:.18});
+
+function mesh(geo,mat,parent=tree){const m=new THREE.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+
+// Warm wooden trunk
+const trunk=mesh(new THREE.CylinderGeometry(.34,.48,1.55,24),new THREE.MeshStandardMaterial({color:0x70401f,roughness:.8}));
+trunk.position.y=.75;
+
+// Broad layered, rounded cartoon foliage
+const tiers=[
+ {y:1.0,h:2.65,r:2.15,mat:0},
+ {y:2.0,h:2.55,r:1.82,mat:1},
+ {y:3.0,h:2.35,r:1.48,mat:0},
+ {y:3.9,h:2.1,r:1.12,mat:1},
+ {y:4.65,h:1.75,r:.78,mat:0}
+];
+tiers.forEach((t,idx)=>{
+  const cone=mesh(new THREE.ConeGeometry(t.r,t.h,64,5),greenMats[t.mat]);
+  cone.position.y=t.y+t.h/2-.28;
+  // Rounded overlapping branch puffs around each tier
+  const ringCount=idx===0?18:idx===1?16:idx===2?14:12;
+  for(let i=0;i<ringCount;i++){
+    const a=(i/ringCount)*Math.PI*2;
+    const yy=t.y + (i%3)*.12;
+    const radius=t.r*(.78-(i%3)*.06);
+    const puff=mesh(new THREE.SphereGeometry(.31-(idx*.025),16,12),greenMats[(i+idx)%3]);
+    puff.scale.set(1.25,.62,.88);
+    puff.position.set(Math.cos(a)*radius,yy,Math.sin(a)*radius);
+  }
+  // Small bright branch tips for a playful 3D cartoon silhouette
+  for(let i=0;i<ringCount;i++){
+    const a=(i/ringCount)*Math.PI*2;
+    const yy=t.y + .18 + (i%2)*.22;
+    const radius=t.r*.83;
+    const tip=mesh(new THREE.SphereGeometry(.17,12,10),greenMats[(idx+1)%3]);
+    tip.scale.set(1.25,.72,.9);
+    tip.position.set(Math.cos(a)*radius,yy,Math.sin(a)*radius);
+  }
 });
 
-// Бұтақ ұштарына ұқсас үлпілдек жасыл бүртіктер
-const needleGeo = new THREE.SphereGeometry(0.12, 7, 6);
-const needleMat = new THREE.MeshStandardMaterial({color:0x15934d, roughness:0.9});
-const needles = new THREE.InstancedMesh(needleGeo, needleMat, 520);
-const dummy = new THREE.Object3D();
-let n=0;
-for(let j=0;j<520;j++){
-  const y=-3.35+Math.random()*5.7;
-  const normalized=(y+3.35)/5.7;
-  const maxR=2.35*(1-normalized)+0.12;
-  const angle=Math.random()*Math.PI*2;
-  const radius=maxR*(0.78+Math.random()*0.27);
-  dummy.position.set(Math.cos(angle)*radius,y,Math.sin(angle)*radius);
-  const s=0.55+Math.random()*0.75;
-  dummy.scale.set(s,0.65+s*0.25,s);
-  dummy.rotation.set(Math.random(),Math.random()*Math.PI,Math.random());
-  dummy.updateMatrix(); needles.setMatrixAt(n++,dummy.matrix);
-}
-tree.add(needles);
+// Ground snow platform
+const snowMat=new THREE.MeshStandardMaterial({color:0xdaf3ff,roughness:.48,metalness:.08});
+const base=mesh(new THREE.CylinderGeometry(2.05,2.25,.18,64),snowMat);
+base.position.y=.05;
+const baseRing=mesh(new THREE.TorusGeometry(1.9,.055,12,80),gold);
+baseRing.rotation.x=Math.PI/2;baseRing.position.y=.16;
 
-// Жарық гирляндалары
-const garlandMat = new THREE.MeshStandardMaterial({color:0xffd66e, emissive:0xffa51e, emissiveIntensity:1.1, metalness:0.45, roughness:0.3});
-for(let row=0;row<4;row++){
-  const pts=[];
-  const yTop=1.0-row*1.15;
-  for(let i=0;i<=100;i++){
-    const a=i/100*Math.PI*2;
-    const y=yTop-0.42*Math.sin(i/100*Math.PI*2+row*0.7);
-    const r=(1.1+row*0.43)*(0.9+0.1*Math.cos(i/100*Math.PI*2));
-    pts.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r));
-  }
-  const curve=new THREE.CatmullRomCurve3(pts);
-  tree.add(new THREE.Mesh(new THREE.TubeGeometry(curve,120,0.025,6,false),garlandMat));
-  for(let i=0;i<22;i++){
-    const a=i/22*Math.PI*2;
-    const r=1.1+row*0.43;
-    const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.075,10,8),
-      new THREE.MeshStandardMaterial({color:[0xffdf72,0xff5268,0x65dfff,0xffffff][(i+row)%4],emissive:[0xffb52e,0x9d1020,0x087da0,0xaaaaaa][(i+row)%4],emissiveIntensity:1.4}));
-    bulb.position.set(Math.cos(a)*r,yTop-0.42*Math.sin(a+row*0.7),Math.sin(a)*r);
-    tree.add(bulb);
-  }
-}
-
-// Үстіндегі алтын жұлдыз
+// Tree-top golden star
 const starShape=new THREE.Shape();
-for(let i=0;i<10;i++){
-  const a=Math.PI/2+i*Math.PI/5;
-  const r=i%2===0?0.62:0.28;
-  const x=Math.cos(a)*r, y=Math.sin(a)*r;
-  if(i===0) starShape.moveTo(x,y); else starShape.lineTo(x,y);
-}
+for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5;const r=i%2===0?.58:.25;const x=Math.cos(a)*r,y=Math.sin(a)*r;if(i===0)starShape.moveTo(x,y);else starShape.lineTo(x,y);}
 starShape.closePath();
-const star=new THREE.Mesh(new THREE.ExtrudeGeometry(starShape,{depth:0.16,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:0.06,bevelThickness:0.06}),
-  new THREE.MeshStandardMaterial({color:0xffd65c,emissive:0xffa900,emissiveIntensity:1.25,metalness:0.65,roughness:0.22}));
-star.position.set(-0.08,2.65,0); tree.add(star);
-const starGlow=new THREE.PointLight(0xffd45c,15,5); starGlow.position.set(0,3,0); tree.add(starGlow);
+const star=mesh(new THREE.ExtrudeGeometry(starShape,{depth:.13,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.06,bevelThickness:.06}),gold);
+star.position.set(0,5.9,.05);
+const starGlow=new THREE.PointLight(0xffd66b,22,5);starGlow.position.set(0,6.15,.7);tree.add(starGlow);
 
-// Түбіндегі сыйлықтар
-for(let i=0;i<3;i++){
-  const color=[0xb92e45,0xd6a43d,0x247b91][i];
-  const box=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.7,0.8),new THREE.MeshStandardMaterial({color,roughness:0.42,metalness:0.12}));
-  const a=i/3*Math.PI*2;
-  box.position.set(Math.cos(a)*2.45,-3.55,Math.sin(a)*2.15); box.rotation.y=-a; box.castShadow=true; tree.add(box);
-  const ribbon=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.73,0.84),new THREE.MeshStandardMaterial({color:0xffe3a0,metalness:0.55,roughness:0.3}));
-  ribbon.position.copy(box.position); ribbon.rotation.y=box.rotation.y; tree.add(ribbon);
-}
+// Decorative baubles positioned on the front surface
+const baubleMats=[red,gold,blue,silver];
+const baubles=[];
+const rows=[
+ {y:1.25,r:1.72,n:9},{y:2.0,r:1.48,n:8},{y:2.75,r:1.22,n:7},
+ {y:3.45,r:.98,n:6},{y:4.15,r:.73,n:5},{y:4.85,r:.48,n:4}
+];
+rows.forEach((row,ri)=>{for(let i=0;i<row.n;i++){
+  const a=(i/row.n)*Math.PI*2 + (ri%2)*.22;
+  const x=Math.sin(a)*row.r, z=Math.cos(a)*row.r;
+  const b=mesh(new THREE.SphereGeometry(.13+(i%3)*.018,24,18),baubleMats[(i+ri)%4]);
+  b.position.set(x,row.y,z+.08); b.userData.bauble=true; baubles.push(b);
+  const cap=mesh(new THREE.CylinderGeometry(.055,.055,.07,12),gold);
+  cap.position.set(x,row.y+.14,z+.08);
+}});
 
-// Фотосурет шарлары
-const ornamentsGroup=new THREE.Group(); tree.add(ornamentsGroup);
-const photoMeshes=[];
-const fallbackColors=[0xd83b46,0xe8b84b,0x4c9bd1,0xe9e2c8];
-function addPhotoOrnament(w,index){
-  const loader=new THREE.TextureLoader();
-  loader.setCrossOrigin('anonymous');
-  loader.load(w.image_url,(texture)=>{
-    texture.colorSpace=THREE.SRGBColorSpace;
-    const material=new THREE.MeshStandardMaterial({map:texture,roughness:0.27,metalness:0.08});
-    const mesh=new THREE.Mesh(new THREE.SphereGeometry(0.38,32,24),material);
-    const y=1.0-(index%5)*0.92;
-    const level=(index%5);
-    const maxR=2.0-level*0.34;
-    const angle=index*2.399;
-    mesh.position.set(Math.cos(angle)*maxR,y,Math.sin(angle)*maxR);
-    mesh.castShadow=true; mesh.userData.wish=w;
-    ornamentsGroup.add(mesh); photoMeshes.push(mesh);
-    const cap=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.12,0.12,12),new THREE.MeshStandardMaterial({color:0xffd77a,metalness:0.8,roughness:0.22}));
-    cap.position.set(mesh.position.x,y+0.39,mesh.position.z); ornamentsGroup.add(cap);
-  },undefined,()=>{});
+// Spiral garland
+for(let j=0;j<3;j++){
+ const pts=[];const turns=1.45;const y0=1.15+j*.05;const y1=5.55-j*.1;
+ for(let i=0;i<=180;i++){const t=i/180;const a=t*Math.PI*2*turns;const r=1.88*(1-t)+.18;pts.push(new THREE.Vector3(Math.sin(a)*r,y0+(y1-y0)*t,Math.cos(a)*r));}
+ const curve=new THREE.CatmullRomCurve3(pts);
+ const line=mesh(new THREE.TubeGeometry(curve,240,.025,8,false),j===1?gold:silver);
+ line.material.emissive=new THREE.Color(j===1?0x8a4c00:0x254b70);
+ line.material.emissiveIntensity=.4;
 }
 
-const raycaster=new THREE.Raycaster(), pointer=new THREE.Vector2();
-let downX=0,downY=0,dragging=false,userRotating=false,lastTouch=0;
-canvas.addEventListener('pointerdown',e=>{downX=e.clientX;downY=e.clientY;dragging=true;canvas.setPointerCapture(e.pointerId);});
-canvas.addEventListener('pointermove',e=>{
-  if(!dragging)return;
-  const dx=e.clientX-downX; tree.rotation.y+=dx*0.009; downX=e.clientX; userRotating=true; lastTouch=performance.now();
-});
-canvas.addEventListener('pointerup',e=>{
-  dragging=false;
-  if(Math.hypot(e.clientX-downX,e.clientY-downY)<8){
-    const rect=canvas.getBoundingClientRect();
-    pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
-    pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
-    raycaster.setFromCamera(pointer,camera);
-    const hits=raycaster.intersectObjects(photoMeshes,false);
-    if(hits.length) showPopup(hits[0].object.userData.wish);
-  }
-});
-function showPopup(w){
-  popupPhoto.src=w.image_url; popupName.textContent=w.name||'Қонақ'; popupWish.textContent=w.wish||'';
-  popup.hidden=false; clearTimeout(window.__wishPopupTimer);
-  window.__wishPopupTimer=setTimeout(()=>popup.hidden=true,8500);
+// Twinkling fairy lights
+const lightGroup=new THREE.Group();tree.add(lightGroup);
+const bulbGeo=new THREE.SphereGeometry(.055,12,10);
+const bulbMats=[0xffd35a,0x8eeaff,0xff7895,0xffffff].map(c=>new THREE.MeshBasicMaterial({color:c}));
+const bulbs=[];
+for(let i=0;i<85;i++){
+ const t=i/85, a=t*Math.PI*2*4.2, y=1.05+t*4.55, r=1.95*(1-t)+.12;
+ const bulb=new THREE.Mesh(bulbGeo,bulbMats[i%4]);
+ bulb.position.set(Math.sin(a)*r,y,Math.cos(a)*r);
+ lightGroup.add(bulb);bulbs.push(bulb);
 }
-const known=new Set();
-async function loadWishes(){
-  try{
-    const r=await fetch('/.netlify/functions/approved-wishes');
-    if(!r.ok)return;
-    const data=await r.json();
-    (data.wishes||[]).forEach(w=>{
-      if(!known.has(w.id)){known.add(w.id);addPhotoOrnament(w,known.size-1);}
-    });
-  }catch(e){console.warn('Тілектерді жүктеу қатесі',e);}
-}
-loadWishes(); setInterval(loadWishes,5000);
 
-// Қар бөлшектері
-const snowCount=650, snowPositions=new Float32Array(snowCount*3), snowSpeeds=[];
-for(let i=0;i<snowCount;i++){
-  snowPositions[i*3]=(Math.random()-0.5)*18;
-  snowPositions[i*3+1]=Math.random()*13-5;
-  snowPositions[i*3+2]=(Math.random()-0.5)*12;
-  snowSpeeds.push(0.008+Math.random()*0.022);
-}
-const snowGeo=new THREE.BufferGeometry();
-snowGeo.setAttribute('position',new THREE.BufferAttribute(snowPositions,3));
-const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xffffff,size:0.055,transparent:true,opacity:0.85}));
+// Snow particles around the tree
+const snowGeo=new THREE.BufferGeometry();const snowCount=650;const positions=new Float32Array(snowCount*3);
+for(let i=0;i<snowCount;i++){positions[i*3]=(Math.random()-.5)*15;positions[i*3+1]=Math.random()*9;positions[i*3+2]=(Math.random()-.5)*8;}
+snowGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xdff6ff,size:.045,transparent:true,opacity:.8}));
 scene.add(snow);
 
-function resize(){
-  const w=canvas.clientWidth||window.innerWidth,h=canvas.clientHeight||window.innerHeight;
-  renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+// Gift boxes
+function gift(x,z,color,scale=1){
+ const g=new THREE.Group();tree.add(g);g.position.set(x,.18,z);g.scale.setScalar(scale);
+ const box=mesh(new THREE.BoxGeometry(.75,.62,.65),new THREE.MeshStandardMaterial({color,roughness:.34,metalness:.12}),g);
+ const ribbonMat=gold;
+ const r1=mesh(new THREE.BoxGeometry(.12,.66,.68),ribbonMat,g);
+ const r2=mesh(new THREE.BoxGeometry(.78,.12,.68),ribbonMat,g);
+ const bow1=mesh(new THREE.TorusGeometry(.16,.045,8,20,Math.PI*1.6),gold,g);bow1.position.y=.37;bow1.rotation.z=.7;
+ const bow2=bow1.clone();bow2.rotation.z=-.7;g.add(bow2);
 }
-window.addEventListener('resize',resize); resize();
+gift(-1.45,.65,0xd92d4c,1.05);gift(1.35,.72,0x176bd1,1.12);gift(.05,1.45,0x13894a,.78);
 
-function animate(t){
-  requestAnimationFrame(animate);
-  if(!dragging && performance.now()-lastTouch>2200) tree.rotation.y+=0.0018;
-  tree.rotation.x=Math.sin(t*0.00035)*0.018;
-  star.rotation.y=Math.sin(t*0.001)*0.22;
-  star.scale.setScalar(1+Math.sin(t*0.003)*0.045);
-  const p=snow.geometry.attributes.position.array;
-  for(let i=0;i<snowCount;i++){
-    p[i*3+1]-=snowSpeeds[i];
-    p[i*3]+=Math.sin(t*0.0005+i)*0.0015;
-    if(p[i*3+1]<-5){p[i*3+1]=8; p[i*3]=(Math.random()-0.5)*18;}
-  }
-  snow.geometry.attributes.position.needsUpdate=true;
-  renderer.render(scene,camera);
+// Photo ornaments appear on the front face of the tree
+const photoMeshes=[];
+const textureLoader=new THREE.TextureLoader();textureLoader.setCrossOrigin('anonymous');
+const wishMap=new Map();
+function showPopup(w){
+ const photo=document.getElementById('popupPhoto');
+ photo.src=w.image_url || '';
+ document.getElementById('popupName').textContent=w.name || 'Қонақ';
+ document.getElementById('popupWish').textContent=w.wish || '';
+ popup.hidden=false;clearTimeout(window.__wishPopupTimer);
+ window.__wishPopupTimer=setTimeout(()=>popup.hidden=true,8500);
 }
-requestAnimationFrame(animate);
+function addPhoto(w,index){
+ const row=index%5;
+ const y=1.55+row*.78;
+ const radius=Math.max(.35,1.72-row*.29);
+ const angle=((Math.floor(index/5)%7)-3)*.36;
+ const x=Math.sin(angle)*radius;
+ const z=Math.cos(angle)*radius+.18;
+ const mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.3,metalness:.08});
+ const sphere=mesh(new THREE.SphereGeometry(.19,28,22),mat);
+ sphere.position.set(x,y,z);sphere.userData.wish=w;
+ photoMeshes.push(sphere);
+ if(w.image_url){
+   textureLoader.load(w.image_url,tex=>{tex.colorSpace=THREE.SRGBColorSpace;mat.map=tex;mat.needsUpdate=true;},undefined,()=>{});
+ }
+}
+async function loadWishes(){
+ try{
+  const response=await fetch('/.netlify/functions/approved-wishes',{cache:'no-store'});
+  if(!response.ok)return;
+  const data=await response.json();
+  (data.wishes||[]).forEach(w=>{if(!wishMap.has(w.id)){wishMap.set(w.id,w);addPhoto(w,wishMap.size-1);}});
+ }catch(err){console.warn('Тілектерді жүктеу қатесі',err);}
+}
+loadWishes();setInterval(loadWishes,5000);
+
+// Mouse/touch interaction: rotate tree and open a photo wish
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+let dragging=false,lastX=0,startX=0,startY=0,moved=false;
+canvas.addEventListener('pointerdown',e=>{dragging=true;moved=false;lastX=e.clientX;startX=e.clientX;startY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX;if(Math.abs(e.clientX-startX)+Math.abs(e.clientY-startY)>7)moved=true;tree.rotation.y+=dx*.006;lastX=e.clientX;});
+canvas.addEventListener('pointerup',e=>{
+ dragging=false;if(moved)return;
+ const rect=canvas.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+ raycaster.setFromCamera(pointer,camera);
+ const hits=raycaster.intersectObjects(photoMeshes,false);
+ if(hits.length&&hits[0].object.userData.wish)showPopup(hits[0].object.userData.wish);
+});
+
+function resize(){
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+window.addEventListener('resize',resize);resize();
+
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);
+ const t=clock.getElapsedTime();
+ if(!dragging)tree.rotation.y=Math.sin(t*.12)*.09;
+ star.rotation.y=Math.sin(t*.8)*.16;
+ star.rotation.z=Math.sin(t*.55)*.035;
+ bulbs.forEach((b,i)=>{const s=.8+Math.sin(t*3+i)*.25;b.scale.setScalar(s);});
+ const p=snow.geometry.attributes.position;
+ for(let i=0;i<snowCount;i++){p.array[i*3+1]-=.012+(i%4)*.002;if(p.array[i*3+1]<0)p.array[i*3+1]=9;}
+ p.needsUpdate=true;
+ renderer.render(scene,camera);
+}
+animate();
