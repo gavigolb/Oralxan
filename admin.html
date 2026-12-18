@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тілек шыршасы — Басқару</title><link rel="stylesheet" href="style.css"></head>
+<body class="admin-page">
+<header class="admin-head"><div><b>✦ ТІЛЕК ШЫРШАСЫ</b><small>Ұйымдастырушы панелі</small></div><a href="screen.html" target="_blank">LED экранды ашу ↗</a></header>
+<main class="admin-wrap">
+  <section id="loginPanel" class="admin-login"><h1>Басқару панелі</h1><p>Ұйымдастырушы құпиясөзін енгізіңіз.</p><form id="loginForm"><input id="password" type="password" placeholder="Құпиясөз" required><button>Кіру</button></form><div id="loginStatus" class="status"></div></section>
+  <section id="dashboard" hidden>
+    <h1>Қонақтардың тілектері</h1><p class="muted">Фото экранға тек «Мақұлдау» батырмасын басқаннан кейін шығады.</p>
+    <div class="admin-actions"><button id="refreshBtn" class="secondary">Жаңарту</button><button id="qrBtn" class="secondary">QR-кодты көрсету</button><button id="logoutBtn" class="secondary">Шығу</button></div>
+    <div id="qrPanel" class="qr-panel" hidden><h3>Қонақтарға арналған QR-код</h3><div id="qrcode"></div><p id="guestUrl"></p><button id="printQr" class="secondary">QR-кодты басып шығару</button></div>
+    <div class="counts"><div><b id="pendingCount">0</b><span>Күтуде</span></div><div><b id="approvedCount">0</b><span>Шыршада</span></div></div>
+    <div id="wishList" class="wish-list"></div><div id="adminStatus" class="status"></div>
+  </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="admin.js"></script>
+</body></html>

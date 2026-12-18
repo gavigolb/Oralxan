@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тілек шыршасы</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="guest-page">
+<div class="stars"></div>
+<header class="brand"><span class="brand-star">✦</span> ТІЛЕК ШЫРШАСЫ</header>
+<main class="guest-wrap">
+  <section class="intro">
+    <div class="eyebrow">ЖАҢА ЖЫЛДЫҚ ИНТЕРАКТИВ</div>
+    <h1>Жылы тілегіңді<br><em>шыршаға іл!</em></h1>
+    <p>Фотоңды және ақ тілегіңді жібер. Жүргізуші мақұлдаған соң, ол үлкен экрандағы мерекелік шыршада жарқырайды.</p>
+  </section>
+  <section class="form-card">
+    <form id="wishForm">
+      <label>Атыңыз<input name="name" maxlength="40" required placeholder="Атыңызды жазыңыз"></label>
+      <label>Жаңа жылдық тілегіңіз<textarea name="wish" maxlength="240" required placeholder="Жақындарыңызға ақ тілегіңіз..." rows="3"></textarea></label>
+      <label class="upload-label">Фотоңызды таңдаңыз
+        <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+        <span class="upload-box"><b>＋</b><span id="fileName">Фото жүктеу үшін басыңыз</span><small>JPG, PNG немесе WEBP · 8 МБ дейін</small></span>
+      </label>
+      <img id="preview" class="preview" alt="Фото алдын ала қарау" hidden>
+      <button id="sendBtn" type="submit">Шыршаға жіберу <span>✦</span></button>
+      <div id="status" class="status" role="status"></div>
+      <small class="privacy">Жіберілген фото экранға тек ұйымдастырушы мақұлдағаннан кейін шығады.</small>
+    </form>
+  </section>
+</main>
+<footer>Ізгі тілек — ең әдемі сыйлық ✨</footer>
+<script src="app.js"></script>
+</body></html>

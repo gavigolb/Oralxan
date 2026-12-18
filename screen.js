@@ -1,0 +1,6 @@
+const ornaments=document.getElementById('ornaments'),popup=document.getElementById('wishPopup');let known=new Set(),popupTimer;
+const spots=[[48,8],[26,19],[68,22],[43,28],[78,37],[17,39],[56,42],[34,49],[72,55],[12,60],[46,64],[85,68],[28,73],[60,78],[40,85],[7,49],[90,47],[52,18],[20,70],[75,82],[35,35],[64,32],[15,54],[83,58],[49,53],[30,61],[69,72],[43,75],[58,88],[24,31]];
+function showPopup(w){document.getElementById('popupPhoto').src=w.image_url;document.getElementById('popupName').textContent=w.name;document.getElementById('popupWish').textContent=w.wish;popup.hidden=false;clearTimeout(popupTimer);popupTimer=setTimeout(()=>popup.hidden=true,8500);}
+function addOrnament(w,index,isNew){const el=document.createElement('div');el.className='ornament'+(isNew?' new':'');const p=spots[index%spots.length];el.style.left=p[0]+'%';el.style.top=p[1]+'%';const img=document.createElement('img');img.src=w.image_url;img.alt='';el.appendChild(img);el.title=w.name+' — '+w.wish;el.addEventListener('click',()=>showPopup(w));ornaments.appendChild(el);if(isNew)showPopup(w);}
+async function load(){try{const r=await fetch('/.netlify/functions/approved-wishes');if(!r.ok)return;const data=await r.json();data.wishes.forEach((w,i)=>{if(!known.has(w.id)){const fresh=known.size>0;known.add(w.id);addOrnament(w,i,fresh);}});}catch(e){}}
+load();setInterval(load,5000);

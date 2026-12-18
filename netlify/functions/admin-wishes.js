@@ -1,0 +1,2 @@
+const {db,json,auth,signedUrl}=require("./_shared");
+exports.handler=async event=>{if(event.httpMethod!=="POST")return json(405,{error:"POST қажет"});try{auth(event);const c=db(),q=await c.from("wishes").select("*").order("created_at",{ascending:false}).limit(200);if(q.error)throw q.error;const wishes=await Promise.all(q.data.map(async w=>{const s=await signedUrl(c,w.image_path);return {...w,image_url:s.data?.signedUrl||""};}));return json(200,{wishes});}catch(e){return json(401,{error:e.message});}};
