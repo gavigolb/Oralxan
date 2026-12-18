@@ -4,29 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тілек шыршасы — LED экран</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="screen-3d.css">
+<script type="importmap">
+{"imports":{
+ "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+ "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
 </head>
 <body class="screen-page">
-  <div class="sky-glow"></div>
-  <div class="screen-heading">
-    <div class="eyebrow">✦ ЖАҢА ЖЫЛ ҚҰТТЫ БОЛСЫН! ✦</div>
+  <canvas id="tree3d" aria-label="Үш өлшемді жаңа жылдық шырша"></canvas>
+  <div class="vignette"></div>
+
+  <header class="screen-heading">
+    <div class="eyebrow"><i></i>ЖАҢА ЖЫЛ ҚҰТТЫ БОЛСЫН<i></i></div>
     <h1>ТІЛЕК ШЫРШАСЫ</h1>
     <p>Жүректен шыққан әр тілек — шыршадағы бір жұлдыз</p>
-  </div>
+  </header>
 
-  <main class="tree-stage">
-    <canvas id="tree3d" aria-label="Үш өлшемді жаңа жылдық шырша"></canvas>
-  </main>
-
-  <div class="screen-footer">Ақ тілектеріңіз қабыл болсын! <span>❄</span></div>
+  <div class="counter" id="counter" hidden><b id="counterNum">0</b><span>тілек</span></div>
 
   <div id="wishPopup" class="wish-popup" hidden>
     <div class="popup-photo-wrap"><img id="popupPhoto" alt=""></div>
     <div class="popup-copy">
+      <div class="popup-kicker">✦ ЖАҢА ТІЛЕК ✦</div>
       <div id="popupName"></div>
       <p id="popupWish"></p>
     </div>
+    <div class="popup-bar"><i id="popupBar"></i></div>
   </div>
+
+  <footer class="ticker"><div class="ticker-track" id="tickerTrack"></div></footer>
 
   <script type="module" src="screen-3d.js"></script>
 </body>
